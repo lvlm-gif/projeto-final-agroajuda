@@ -19,10 +19,6 @@ import com.example.agroajuda.ui.viewmodel.ProfissionalViewModel
 import com.example.agroajuda.ui.viewmodel.ProfissionalViewModelFactory
 import com.example.agroajuda.ui.viewmodel.SolicitacaoViewModel
 import com.example.agroajuda.ui.viewmodel.SolicitacaoViewModelFactory
-import com.example.agroajuda.data.repository.WeatherRepository
-import com.example.agroajuda.data.remote.RetrofitClient
-import com.example.agroajuda.ui.viewmodel.WeatherViewModel
-import com.example.agroajuda.ui.viewmodel.WeatherViewModelFactory
 import androidx.compose.runtime.LaunchedEffect
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -41,10 +37,6 @@ fun NavGraph() {
     val solicitacaoRepository = SolicitacaoRepository(database.solicitacaoDao())
     val solicitacaoFactory = SolicitacaoViewModelFactory(solicitacaoRepository)
     val solicitacaoViewModel: SolicitacaoViewModel = viewModel(factory = solicitacaoFactory)
-
-    val weatherRepository = WeatherRepository(RetrofitClient.instance)
-    val weatherFactory = WeatherViewModelFactory(weatherRepository)
-    val weatherViewModel: WeatherViewModel = viewModel(factory = weatherFactory)
 
     NavHost(
         navController = navController,
@@ -66,7 +58,6 @@ fun NavGraph() {
         composable(NavTarget.Home.route) {
             TelaPrincipal(
                 profissionalViewModel = profissionalViewModel,
-                weatherViewModel = weatherViewModel,
                 onCadastrarClick = {
                     navController.navigate(NavTarget.Cadastro.route)
                 },
@@ -141,6 +132,19 @@ fun NavGraph() {
             val profissionalId = backStackEntry.arguments?.getInt("profissionalId") ?: 0
             val descricao = backStackEntry.arguments?.getString("descricao") ?: ""
             val profissional by profissionalViewModel.getProfissionalById(profissionalId).collectAsState(initial = null)
+
+            // Persistência da solicitação no Room
+            LaunchedEffect(backStackEntry) {
+                val dataAtual = SimpleDateFormat("dd/MM/yyyy", Locale.getDefault()).format(Date())
+                val novaSolicitacao = Solicitacao(
+                    profissionalId = profissionalId,
+                    clienteId = 1, // ID do cliente logado (exemplo)
+                    status = "Pendente",
+                    data = dataAtual,
+                    descricao = descricao
+                )
+                solicitacaoViewModel.insert(novaSolicitacao)
+            }
             
             TelaConfirmacao(
                 profissional = profissional,
