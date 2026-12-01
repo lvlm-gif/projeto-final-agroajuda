@@ -1,6 +1,13 @@
 package com.example.agroajuda.ui.ui.features
 
+import android.graphics.ImageDecoder
+import android.os.Build
+import android.provider.MediaStore
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -8,22 +15,33 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
-import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.Call
 import androidx.compose.material.icons.filled.DateRange
+import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.filled.Person
 import androidx.compose.material3.*
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.net.toUri
+import com.example.agroajuda.R
+import com.example.agroajuda.model.Profissional
 import com.example.agroajuda.model.Solicitacao
 import com.example.agroajuda.ui.ui.theme.GreenDark
 import com.example.agroajuda.ui.ui.theme.GreenLight
@@ -44,26 +62,43 @@ fun TelaStatusSolicitacao(
     
     Scaffold(
         topBar = {
-            CenterAlignedTopAppBar(
+            TopAppBar(
                 title = {
-                    Text(
-                        "Detalhes da solicitação",
-                        color = Color.White,
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 20.sp
-                    )
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(end = 48.dp),
+                        horizontalArrangement = Arrangement.Center,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Image(
+                            painter = painterResource(id = R.drawable.logo_agroajuda),
+                            contentDescription = null,
+                            modifier = Modifier.size(24.dp)
+                        )
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(
+                            text = buildAnnotatedString {
+                                withStyle(style = SpanStyle(color = GreenDark, fontWeight = FontWeight.Bold)) {
+                                    append("Agro")
+                                }
+                                withStyle(style = SpanStyle(color = GreenPrimary, fontWeight = FontWeight.Bold)) {
+                                    append("Ajuda")
+                                }
+                            },
+                            fontSize = 20.sp
+                        )
+                    }
                 },
                 navigationIcon = {
                     IconButton(onClick = onBackClick) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                             contentDescription = "Voltar",
-                            tint = Color.White
+                            tint = GreenDark
                         )
                     }
                 },
-                colors = TopAppBarDefaults.centerAlignedTopAppBarColors(
-                    containerColor = GreenPrimary
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = GreenPrimary.copy(alpha = 0.1f)
                 )
             )
         },
@@ -73,58 +108,57 @@ fun TelaStatusSolicitacao(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(paddingValues)
-                .verticalScroll(rememberScrollState())
-                .padding(24.dp),
+                .verticalScroll(rememberScrollState()),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            if (solicitacoes.isEmpty()) {
-                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            // Header Section
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(GreenPrimary.copy(alpha = 0.1f))
+                    .padding(bottom = 24.dp, top = 8.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(
-                        text = "Nenhuma solicitação encontrada.",
+                        text = "Minhas solicitações",
+                        color = GreenDark,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 24.sp
+                    )
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Text(
+                        text = "Toque em um cartão para ver os detalhes",
                         color = Color.Gray,
-                        fontSize = 16.sp,
-                        textAlign = androidx.compose.ui.text.style.TextAlign.Center
+                        fontSize = 14.sp
                     )
-                }
-            } else {
-                solicitacoes.forEach { solicitacao ->
-                    CardSolicitacaoStatus(
-                        solicitacao = solicitacao,
-                        profissionalViewModel = profissionalViewModel
-                    )
-                    Spacer(modifier = Modifier.height(24.dp))
-                    HorizontalDivider(color = Color.LightGray.copy(alpha = 0.3f))
-                    Spacer(modifier = Modifier.height(24.dp))
                 }
             }
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            // Botão de Retorno
-            Button(
-                onClick = onHomeClick,
-                colors = ButtonDefaults.buttonColors(containerColor = GreenLight.copy(alpha = 0.5f)),
-                shape = RoundedCornerShape(12.dp),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(56.dp)
-            ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Filled.KeyboardArrowLeft,
-                        contentDescription = null,
-                        tint = GreenDark,
-                        modifier = Modifier.size(24.dp)
-                    )
-                    Spacer(modifier = Modifier.width(8.dp))
+            if (solicitacoes.isEmpty()) {
+                Box(modifier = Modifier.fillMaxSize().padding(top = 100.dp), contentAlignment = Alignment.Center) {
                     Text(
-                        text = "Voltar para a lista",
-                        color = GreenDark,
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 16.sp
+                        text = "Nenhuma solicitação encontrada.",
+                        color = Color.Gray,
+                        fontSize = 16.sp,
+                        textAlign = TextAlign.Center
                     )
                 }
+            } else {
+                Column(modifier = Modifier.padding(horizontal = 20.dp)) {
+                    solicitacoes.forEach { solicitacao ->
+                        CardSolicitacaoStatus(
+                            solicitacao = solicitacao,
+                            profissionalViewModel = profissionalViewModel
+                        )
+                        Spacer(modifier = Modifier.height(16.dp))
+                    }
+                }
             }
+
+            Spacer(modifier = Modifier.height(32.dp))
         }
     }
 }
@@ -135,32 +169,62 @@ fun CardSolicitacaoStatus(
     profissionalViewModel: ProfissionalViewModel
 ) {
     val profissional by profissionalViewModel.getProfissionalById(solicitacao.profissionalId).collectAsState(initial = null)
+    var expanded by remember { mutableStateOf(false) }
+    val rotationState by animateFloatAsState(targetValue = if (expanded) 180f else 0f, label = "rotation")
+    
+    val context = LocalContext.current
+    val bitmap = remember(profissional?.fotoUri) {
+        profissional?.fotoUri?.let { uriString ->
+            try {
+                val uri = uriString.toUri()
+                if (Build.VERSION.SDK_INT < 28) {
+                    @Suppress("DEPRECATION")
+                    MediaStore.Images.Media.getBitmap(context.contentResolver, uri)
+                } else {
+                    val source = ImageDecoder.createSource(context.contentResolver, uri)
+                    ImageDecoder.decodeBitmap(source)
+                }
+            } catch (_: Exception) {
+                null
+            }
+        }
+    }
 
-    Column(modifier = Modifier.fillMaxWidth()) {
-        // Cartão do Profissional
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(16.dp),
-            colors = CardDefaults.cardColors(containerColor = Color.White),
-            elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
-        ) {
+    Card(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable { expanded = !expanded }
+            .shadow(elevation = 2.dp, shape = RoundedCornerShape(16.dp)),
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.cardColors(containerColor = Color.White)
+    ) {
+        Column(modifier = Modifier.padding(16.dp)) {
             Row(
-                modifier = Modifier.padding(16.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
+                // Foto do Profissional
                 Box(
                     modifier = Modifier
-                        .size(64.dp)
-                        .clip(CircleShape)
-                        .background(GreenLight.copy(alpha = 0.3f)),
+                        .size(56.dp)
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(GreenLight.copy(alpha = 0.2f)),
                     contentAlignment = Alignment.Center
                 ) {
-                    Icon(
-                        imageVector = Icons.Default.AccountCircle,
-                        contentDescription = null,
-                        tint = GreenPrimary,
-                        modifier = Modifier.size(40.dp)
-                    )
+                    if (bitmap != null) {
+                        Image(
+                            bitmap = bitmap.asImageBitmap(),
+                            contentDescription = null,
+                            modifier = Modifier.fillMaxSize(),
+                            contentScale = ContentScale.Crop
+                        )
+                    } else {
+                        Icon(
+                            imageVector = Icons.Default.Person,
+                            contentDescription = null,
+                            tint = GreenPrimary,
+                            modifier = Modifier.size(32.dp)
+                        )
+                    }
                 }
 
                 Spacer(modifier = Modifier.width(16.dp))
@@ -170,123 +234,146 @@ fun CardSolicitacaoStatus(
                         text = profissional?.nome ?: "Carregando...",
                         color = GreenDark,
                         fontWeight = FontWeight.Bold,
-                        fontSize = 18.sp
+                        fontSize = 17.sp
                     )
                     Text(
                         text = profissional?.tipo ?: "",
                         color = Color.Gray,
-                        fontSize = 14.sp
+                        fontSize = 13.sp
                     )
-                    Text(
-                        text = "Especialidade: ${profissional?.especialidade ?: ""}",
-                        color = Color.Gray,
-                        fontSize = 14.sp
-                    )
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Surface(
+                        color = when (solicitacao.status) {
+                            "Aceita" -> Color(0xFFE8F5E9)
+                            "Concluída" -> Color(0xFFE3F2FD)
+                            else -> Color(0xFFFFF9C4)
+                        },
+                        shape = RoundedCornerShape(8.dp)
+                    ) {
+                        Text(
+                            text = solicitacao.status,
+                            color = when (solicitacao.status) {
+                                "Aceita" -> Color(0xFF2E7D32)
+                                "Concluída" -> Color(0xFF1976D2)
+                                else -> Color(0xFFFBC02D)
+                            },
+                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
+                            fontSize = 11.sp,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
                 }
 
-                Surface(
-                    color = when (solicitacao.status) {
-                        "Aceita" -> Color(0xFFE8F5E9) // Verde claro
-                        "Concluída" -> Color(0xFFE3F2FD) // Azul claro
-                        else -> Color(0xFFFFF9C4) // Amarelo claro (Pendente)
-                    },
-                    shape = RoundedCornerShape(16.dp)
-                ) {
+                Icon(
+                    imageVector = Icons.Default.KeyboardArrowDown,
+                    contentDescription = if (expanded) "Recolher" else "Expandir",
+                    tint = Color.LightGray,
+                    modifier = Modifier.rotate(rotationState)
+                )
+            }
+
+            AnimatedVisibility(visible = expanded) {
+                Column(modifier = Modifier.padding(top = 20.dp)) {
+                    HorizontalDivider(color = Color.LightGray.copy(alpha = 0.3f))
+                    Spacer(modifier = Modifier.height(20.dp))
+
                     Text(
-                        text = solicitacao.status,
-                        color = when (solicitacao.status) {
-                            "Aceita" -> Color(0xFF2E7D32)
-                            "Concluída" -> Color(0xFF1976D2)
-                            else -> Color(0xFFFBC02D)
-                        },
-                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
+                        text = "DESCRIÇÃO",
+                        color = GreenPrimary,
+                        fontWeight = FontWeight.Bold,
                         fontSize = 12.sp,
-                        fontWeight = FontWeight.Bold
+                        letterSpacing = 1.sp
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Text(
+                        text = solicitacao.descricao.ifBlank { "Sem descrição fornecida." },
+                        color = Color.DarkGray,
+                        fontSize = 15.sp,
+                        lineHeight = 22.sp
+                    )
+
+                    Spacer(modifier = Modifier.height(20.dp))
+
+                    Row(modifier = Modifier.fillMaxWidth()) {
+                        InfoBox(
+                            icon = Icons.Default.DateRange,
+                            label = "Data",
+                            value = solicitacao.data,
+                            modifier = Modifier.weight(1f)
+                        )
+                        Spacer(modifier = Modifier.width(12.dp))
+                        InfoBox(
+                            icon = Icons.Default.Call,
+                            label = "Telefone",
+                            value = profissional?.telefone ?: "N/D",
+                            modifier = Modifier.weight(1f)
+                        )
+                    }
+
+                    Spacer(modifier = Modifier.height(24.dp))
+
+                    Text(
+                        text = "Andamento da solicitação",
+                        color = GreenDark,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 16.sp
+                    )
+
+                    Spacer(modifier = Modifier.height(20.dp))
+
+                    val statusPendente = TimelineStatus.ACTIVE
+                    val statusAceita = if (solicitacao.status == "Aceita" || solicitacao.status == "Concluída") TimelineStatus.ACTIVE else TimelineStatus.INACTIVE
+                    val statusConcluida = if (solicitacao.status == "Concluída") TimelineStatus.ACTIVE else TimelineStatus.INACTIVE
+
+                    TimelineItem(
+                        title = "Pendente",
+                        description = "Aguardando a confirmação do profissional.",
+                        status = statusPendente,
+                        isCurrent = solicitacao.status == "Pendente",
+                        isLast = false
+                    )
+                    TimelineItem(
+                        title = "Aceita",
+                        description = "O profissional já aceitou a solicitação.",
+                        status = statusAceita,
+                        isCurrent = solicitacao.status == "Aceita",
+                        isLast = false
+                    )
+                    TimelineItem(
+                        title = "Concluída",
+                        description = "O atendimento foi finalizado.",
+                        status = statusConcluida,
+                        isCurrent = solicitacao.status == "Concluída",
+                        isLast = true
                     )
                 }
             }
         }
-
-        Spacer(modifier = Modifier.height(24.dp))
-
-        // Seção: Descrição
-        Column(modifier = Modifier.fillMaxWidth()) {
-            Text(
-                text = "Descrição da solicitação",
-                color = GreenDark,
-                fontWeight = FontWeight.Bold,
-                fontSize = 16.sp
-            )
-            Spacer(modifier = Modifier.height(8.dp))
-            Text(
-                text = solicitacao.descricao.ifBlank { "Sem descrição fornecida." },
-                color = Color.DarkGray,
-                fontSize = 15.sp,
-                lineHeight = 22.sp
-            )
-        }
-
-        Spacer(modifier = Modifier.height(24.dp))
-
-        // Informações Complementares
-        InfoRow(icon = Icons.Default.DateRange, label = "Data da solicitação", value = solicitacao.data)
-        Spacer(modifier = Modifier.height(12.dp))
-        InfoRow(icon = Icons.Default.Call, label = "Telefone do profissional", value = profissional?.telefone ?: "Não disponível")
-
-        Spacer(modifier = Modifier.height(24.dp))
-
-        // Seção: Andamento (Linha do Tempo)
-        Text(
-            text = "Andamento da solicitação",
-            color = GreenDark,
-            fontWeight = FontWeight.Bold,
-            fontSize = 16.sp,
-            modifier = Modifier.align(Alignment.Start)
-        )
-
-        Spacer(modifier = Modifier.height(20.dp))
-
-        val statusPendente = TimelineStatus.ACTIVE
-        val statusAceita = if (solicitacao.status == "Aceita" || solicitacao.status == "Concluída") TimelineStatus.ACTIVE else TimelineStatus.INACTIVE
-        val statusConcluida = if (solicitacao.status == "Concluída") TimelineStatus.ACTIVE else TimelineStatus.INACTIVE
-
-        TimelineItem(
-            title = "Pendente",
-            description = "Aguardando a confirmação do profissional.",
-            status = statusPendente,
-            isLast = false
-        )
-        TimelineItem(
-            title = "Aceita",
-            description = "O profissional já aceitou a solicitação.",
-            status = statusAceita,
-            isLast = false
-        )
-        TimelineItem(
-            title = "Concluída",
-            description = "O atendimento foi finalizado.",
-            status = statusConcluida,
-            isLast = true
-        )
     }
 }
 
 @Composable
-fun InfoRow(icon: ImageVector, label: String, value: String) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically
+fun InfoBox(icon: ImageVector, label: String, value: String, modifier: Modifier = Modifier) {
+    Surface(
+        modifier = modifier,
+        color = Color(0xFFF5F5F5),
+        shape = RoundedCornerShape(12.dp)
     ) {
-        Icon(
-            imageVector = icon,
-            contentDescription = null,
-            tint = Color.Gray,
-            modifier = Modifier.size(20.dp)
-        )
-        Spacer(modifier = Modifier.width(12.dp))
-        Column {
-            Text(text = label, color = Color.Gray, fontSize = 12.sp)
-            Text(text = value, color = GreenDark, fontWeight = FontWeight.Medium, fontSize = 14.sp)
+        Row(
+            modifier = Modifier.padding(12.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                tint = Color.Gray,
+                modifier = Modifier.size(16.dp)
+            )
+            Spacer(modifier = Modifier.width(8.dp))
+            Column {
+                Text(text = label, color = Color.Gray, fontSize = 11.sp)
+                Text(text = value, color = GreenDark, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+            }
         }
     }
 }
@@ -298,6 +385,7 @@ fun TimelineItem(
     title: String,
     description: String,
     status: TimelineStatus,
+    isCurrent: Boolean,
     isLast: Boolean
 ) {
     Row(
@@ -311,33 +399,62 @@ fun TimelineItem(
         ) {
             Box(
                 modifier = Modifier
-                    .size(16.dp)
+                    .size(24.dp)
                     .clip(CircleShape)
-                    .background(if (status == TimelineStatus.ACTIVE) Color(0xFFFBC02D) else Color.LightGray)
-            )
+                    .background(if (status == TimelineStatus.ACTIVE) Color(0xFFFBC02D) else Color(0xFFE0E0E0)),
+                contentAlignment = Alignment.Center
+            ) {
+                if (isCurrent) {
+                    Icon(
+                        imageVector = Icons.Default.DateRange, // Placeholder for a better icon
+                        contentDescription = null,
+                        tint = Color.White,
+                        modifier = Modifier.size(14.dp)
+                    )
+                } else if (status == TimelineStatus.ACTIVE) {
+                    Text(text = "✓", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                }
+            }
             if (!isLast) {
                 Box(
                     modifier = Modifier
                         .width(2.dp)
                         .fillMaxHeight()
-                        .background(Color.LightGray)
+                        .background(Color(0xFFE0E0E0))
                 )
             }
         }
         
         Spacer(modifier = Modifier.width(12.dp))
         
-        Column(modifier = Modifier.padding(bottom = 24.dp)) {
-            Text(
-                text = title,
-                fontWeight = FontWeight.Bold,
-                fontSize = 16.sp,
-                color = if (status == TimelineStatus.ACTIVE) GreenDark else Color.Gray
-            )
+        Column(modifier = Modifier.padding(bottom = 20.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    text = title,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 15.sp,
+                    color = if (status == TimelineStatus.ACTIVE) GreenDark else Color.Gray
+                )
+                if (isCurrent) {
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Surface(
+                        color = Color(0xFFFFF9C4),
+                        shape = RoundedCornerShape(4.dp)
+                    ) {
+                        Text(
+                            text = "ETAPA ATUAL",
+                            modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp),
+                            fontSize = 10.sp,
+                            fontWeight = FontWeight.ExtraBold,
+                            color = Color(0xFFFBC02D)
+                        )
+                    }
+                }
+            }
             Text(
                 text = description,
-                fontSize = 14.sp,
-                color = Color.Gray
+                fontSize = 13.sp,
+                color = if (status == TimelineStatus.ACTIVE) Color.DarkGray else Color.LightGray
             )
         }
     }
