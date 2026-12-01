@@ -67,7 +67,7 @@ fun TelaCadastro(
                     uri,
                     Intent.FLAG_GRANT_READ_URI_PERMISSION
                 )
-            } catch (e: Exception) {}
+            } catch (_: Exception) {}
         }
     }
 
@@ -81,7 +81,7 @@ fun TelaCadastro(
                     val source = ImageDecoder.createSource(context.contentResolver, uri)
                     ImageDecoder.decodeBitmap(source)
                 }
-            } catch (e: Exception) { null }
+            } catch (_: Exception) { null }
         }
     }
 
@@ -145,7 +145,7 @@ fun TelaCadastro(
                     fontSize = 14.sp,
                     color = Color.DarkGray,
                     textAlign = TextAlign.Center,
-                    modifier = Modifier.padding(top = 8.dp, bottom = 0.dp).padding(horizontal = 20.dp)
+                    modifier = Modifier.padding(horizontal = 20.dp).padding(top = 8.dp)
                 )
 
                 Spacer(modifier = Modifier.height(24.dp))
@@ -209,16 +209,12 @@ fun TelaCadastro(
 
                     Spacer(modifier = Modifier.height(16.dp))
 
-                    Row(modifier = Modifier.fillMaxWidth()) {
-                        Column(modifier = Modifier.weight(1f)) {
-                            CadastroLabel("Telefone")
-                            CadastroTextField(
-                                value = telefone,
-                                onValueChange = { telefone = it; mensagemFeedback = "" },
-                                placeholder = "(00) 00000-0000"
-                            )
-                        }
-                    }
+                    CadastroLabel("Telefone")
+                    CadastroTextField(
+                        value = telefone,
+                        onValueChange = { telefone = it; mensagemFeedback = "" },
+                        placeholder = "(00) 00000-0000"
+                    )
 
                     Spacer(modifier = Modifier.height(16.dp))
 
@@ -331,13 +327,13 @@ fun TipoUsuarioCard(
     modifier: Modifier = Modifier
 ) {
     Surface(
+        color = if (isSelected) GreenPrimary else Color.White,
+        shape = RoundedCornerShape(12.dp),
+        border = if (isSelected) null else BorderStroke(1.dp, Color(0xFFE0E0E0)),
+        shadowElevation = if (isSelected) 4.dp else 0.dp,
         modifier = modifier
             .height(48.dp)
-            .clickable { onClick() },
-        shape = RoundedCornerShape(12.dp),
-        color = if (isSelected) GreenPrimary else Color.White,
-        border = if (isSelected) null else BorderStroke(1.dp, Color(0xFFE0E0E0)),
-        shadowElevation = if (isSelected) 4.dp else 0.dp
+            .clickable { onClick() }
     ) {
         Box(contentAlignment = Alignment.Center) {
             Text(
