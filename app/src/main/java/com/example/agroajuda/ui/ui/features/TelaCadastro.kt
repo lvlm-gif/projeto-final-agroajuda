@@ -107,8 +107,6 @@ fun TelaCadastro(
         containerColor = WhiteWarm
     ) { paddingValues ->
         Box(modifier = Modifier.fillMaxSize()) {
-            LoginBackground() // Reutilizando o fundo para consistência
-
             Column(
                 modifier = Modifier
                     .fillMaxSize()
@@ -147,7 +145,7 @@ fun TelaCadastro(
                     fontSize = 14.sp,
                     color = Color.DarkGray,
                     textAlign = TextAlign.Center,
-                    modifier = Modifier.padding(top = 8.dp, horizontal = 20.dp)
+                    modifier = Modifier.padding(top = 8.dp, bottom = 0.dp).padding(horizontal = 20.dp)
                 )
 
                 Spacer(modifier = Modifier.height(24.dp))
