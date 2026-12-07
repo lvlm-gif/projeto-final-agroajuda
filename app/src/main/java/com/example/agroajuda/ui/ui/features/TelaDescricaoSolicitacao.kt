@@ -1,3 +1,4 @@
+
 package com.example.agroajuda.ui.ui.features
 
 import androidx.compose.foundation.Image
@@ -47,7 +48,9 @@ fun TelaDescricaoSolicitacao(
                         )
                     }
                 },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent)
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = Color.Transparent
+                )
             )
         },
         containerColor = WhiteWarm
@@ -57,7 +60,7 @@ fun TelaDescricaoSolicitacao(
                 .fillMaxSize()
                 .padding(paddingValues)
         ) {
-            LoginBackground() // Reutilizando a ilustração de fundo para consistência
+            LoginBackground()
 
             Column(
                 modifier = Modifier
@@ -74,7 +77,10 @@ fun TelaDescricaoSolicitacao(
                         .size(90.dp)
                         .clip(RoundedCornerShape(24.dp))
                         .background(Color.White)
-                        .shadow(elevation = 2.dp, shape = RoundedCornerShape(24.dp)),
+                        .shadow(
+                            elevation = 2.dp,
+                            shape = RoundedCornerShape(24.dp)
+                        ),
                     contentAlignment = Alignment.Center
                 ) {
                     Image(
@@ -108,14 +114,19 @@ fun TelaDescricaoSolicitacao(
 
                 OutlinedTextField(
                     value = descricao,
-                    onValueChange = { 
+                    onValueChange = {
                         descricao = it
                         mensagemErro = ""
                     },
                     modifier = Modifier
                         .fillMaxWidth()
                         .heightIn(min = 200.dp),
-                    placeholder = { Text("Escreva aqui os detalhes do seu problema ou necessidade...", color = Color.Gray) },
+                    placeholder = {
+                        Text(
+                            "Escreva aqui os detalhes do seu problema ou necessidade...",
+                            color = Color.Gray
+                        )
+                    },
                     shape = RoundedCornerShape(12.dp),
                     colors = OutlinedTextFieldDefaults.colors(
                         unfocusedContainerColor = Color.White,
@@ -129,6 +140,7 @@ fun TelaDescricaoSolicitacao(
 
                 if (mensagemErro.isNotEmpty()) {
                     Spacer(modifier = Modifier.height(8.dp))
+
                     Text(
                         text = mensagemErro,
                         color = Color.Red,
@@ -143,9 +155,11 @@ fun TelaDescricaoSolicitacao(
                 Button(
                     onClick = {
                         if (descricao.isBlank()) {
-                            mensagemErro = "A descrição é obrigatória para prosseguir."
+                            mensagemErro =
+                                "A descrição é obrigatória para prosseguir."
                         } else {
-                            onEnviarClick(descricao)
+                            // Remove espaços extras antes de enviar.
+                            onEnviarClick(descricao.trim())
                         }
                     },
                     modifier = Modifier
@@ -163,7 +177,7 @@ fun TelaDescricaoSolicitacao(
                         fontWeight = FontWeight.Bold
                     )
                 }
-                
+
                 Spacer(modifier = Modifier.height(40.dp))
             }
         }
