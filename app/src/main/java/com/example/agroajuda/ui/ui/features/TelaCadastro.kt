@@ -1,3 +1,4 @@
+
 package com.example.agroajuda.ui.ui.features
 
 import android.content.Intent
@@ -5,6 +6,7 @@ import android.graphics.ImageDecoder
 import android.net.Uri
 import android.os.Build
 import android.provider.MediaStore
+import android.util.Patterns
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -48,7 +50,7 @@ fun TelaCadastro(
     onBackClick: () -> Unit = {}
 ) {
     val context = LocalContext.current
-    
+
     var nome by remember { mutableStateOf("") }
     var telefone by remember { mutableStateOf("") }
     var email by remember { mutableStateOf("") }
@@ -56,7 +58,7 @@ fun TelaCadastro(
     var especialidade by remember { mutableStateOf("") }
     var descricaoProfissional by remember { mutableStateOf("") }
     var fotoUri by remember { mutableStateOf<Uri?>(null) }
-    
+
     val launcher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.PickVisualMedia()
     ) { uri ->
@@ -67,7 +69,8 @@ fun TelaCadastro(
                     uri,
                     Intent.FLAG_GRANT_READ_URI_PERMISSION
                 )
-            } catch (_: Exception) {}
+            } catch (_: Exception) {
+            }
         }
     }
 
@@ -76,12 +79,20 @@ fun TelaCadastro(
             try {
                 if (Build.VERSION.SDK_INT < 28) {
                     @Suppress("DEPRECATION")
-                    MediaStore.Images.Media.getBitmap(context.contentResolver, uri)
+                    MediaStore.Images.Media.getBitmap(
+                        context.contentResolver,
+                        uri
+                    )
                 } else {
-                    val source = ImageDecoder.createSource(context.contentResolver, uri)
+                    val source = ImageDecoder.createSource(
+                        context.contentResolver,
+                        uri
+                    )
                     ImageDecoder.decodeBitmap(source)
                 }
-            } catch (_: Exception) { null }
+            } catch (_: Exception) {
+                null
+            }
         }
     }
 
@@ -101,7 +112,9 @@ fun TelaCadastro(
                         )
                     }
                 },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent)
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = Color.Transparent
+                )
             )
         },
         containerColor = WhiteWarm
@@ -121,7 +134,10 @@ fun TelaCadastro(
                         .size(60.dp)
                         .clip(RoundedCornerShape(16.dp))
                         .background(Color.White)
-                        .shadow(elevation = 2.dp, shape = RoundedCornerShape(16.dp)),
+                        .shadow(
+                            elevation = 2.dp,
+                            shape = RoundedCornerShape(16.dp)
+                        ),
                     contentAlignment = Alignment.Center
                 ) {
                     Image(
@@ -145,21 +161,31 @@ fun TelaCadastro(
                     fontSize = 14.sp,
                     color = Color.DarkGray,
                     textAlign = TextAlign.Center,
-                    modifier = Modifier.padding(horizontal = 20.dp).padding(top = 8.dp)
+                    modifier = Modifier
+                        .padding(horizontal = 20.dp)
+                        .padding(top = 8.dp)
                 )
 
                 Spacer(modifier = Modifier.height(24.dp))
 
-                // Seletor de Foto moderno
+                // Seletor de foto
                 Box(contentAlignment = Alignment.BottomEnd) {
                     Box(
                         modifier = Modifier
                             .size(100.dp)
                             .clip(CircleShape)
                             .background(Color.White)
-                            .border(2.dp, GreenPrimary.copy(alpha = 0.3f), CircleShape)
-                            .clickable { 
-                                launcher.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+                            .border(
+                                2.dp,
+                                GreenPrimary.copy(alpha = 0.3f),
+                                CircleShape
+                            )
+                            .clickable {
+                                launcher.launch(
+                                    PickVisualMediaRequest(
+                                        ActivityResultContracts.PickVisualMedia.ImageOnly
+                                    )
+                                )
                             },
                         contentAlignment = Alignment.Center
                     ) {
@@ -179,7 +205,7 @@ fun TelaCadastro(
                             )
                         }
                     }
-                    
+
                     Box(
                         modifier = Modifier
                             .size(32.dp)
@@ -199,11 +225,17 @@ fun TelaCadastro(
 
                 Spacer(modifier = Modifier.height(32.dp))
 
-                Column(horizontalAlignment = Alignment.Start, modifier = Modifier.fillMaxWidth()) {
+                Column(
+                    horizontalAlignment = Alignment.Start,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
                     CadastroLabel("Nome completo")
                     CadastroTextField(
                         value = nome,
-                        onValueChange = { nome = it; mensagemFeedback = "" },
+                        onValueChange = {
+                            nome = it
+                            mensagemFeedback = ""
+                        },
                         placeholder = "Ex: João Silva"
                     )
 
@@ -212,7 +244,10 @@ fun TelaCadastro(
                     CadastroLabel("Telefone")
                     CadastroTextField(
                         value = telefone,
-                        onValueChange = { telefone = it; mensagemFeedback = "" },
+                        onValueChange = {
+                            telefone = it
+                            mensagemFeedback = ""
+                        },
                         placeholder = "(00) 00000-0000"
                     )
 
@@ -221,7 +256,10 @@ fun TelaCadastro(
                     CadastroLabel("E-mail")
                     CadastroTextField(
                         value = email,
-                        onValueChange = { email = it; mensagemFeedback = "" },
+                        onValueChange = {
+                            email = it
+                            mensagemFeedback = ""
+                        },
                         placeholder = "seu@email.com"
                     )
 
@@ -230,7 +268,10 @@ fun TelaCadastro(
                     CadastroLabel("Especialização")
                     CadastroTextField(
                         value = especialidade,
-                        onValueChange = { especialidade = it; mensagemFeedback = "" },
+                        onValueChange = {
+                            especialidade = it
+                            mensagemFeedback = ""
+                        },
                         placeholder = "Ex: Fruticultura, Irrigação..."
                     )
 
@@ -247,10 +288,13 @@ fun TelaCadastro(
                             onClick = { tipoUsuario = "Agrônomo" },
                             modifier = Modifier.weight(1f)
                         )
+
                         TipoUsuarioCard(
                             label = "Técnico",
                             isSelected = tipoUsuario == "Técnico Agrícola",
-                            onClick = { tipoUsuario = "Técnico Agrícola" },
+                            onClick = {
+                                tipoUsuario = "Técnico Agrícola"
+                            },
                             modifier = Modifier.weight(1f)
                         )
                     }
@@ -260,13 +304,16 @@ fun TelaCadastro(
                     CadastroLabel("Descrição Profissional")
                     CadastroTextField(
                         value = descricaoProfissional,
-                        onValueChange = { descricaoProfissional = it; mensagemFeedback = "" },
+                        onValueChange = {
+                            descricaoProfissional = it
+                            mensagemFeedback = ""
+                        },
                         placeholder = "Conte um pouco sobre sua experiência...",
                         singleLine = false
                     )
 
                     Spacer(modifier = Modifier.height(32.dp))
-                    
+
                     if (mensagemFeedback.isNotEmpty()) {
                         Text(
                             text = mensagemFeedback,
@@ -274,15 +321,33 @@ fun TelaCadastro(
                             fontWeight = FontWeight.Bold,
                             fontSize = 14.sp,
                             textAlign = TextAlign.Center,
-                            modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp)
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(bottom = 12.dp)
                         )
                     }
 
                     Button(
                         onClick = {
-                            if (nome.isBlank() || telefone.isBlank() || email.isBlank() || especialidade.isBlank()) {
-                                mensagemFeedback = "Preencha todos os campos obrigatórios."
+                            if (
+                                nome.isBlank() ||
+                                telefone.isBlank() ||
+                                email.isBlank() ||
+                                especialidade.isBlank()
+                            ) {
+                                mensagemFeedback =
+                                    "Preencha todos os campos obrigatórios."
                                 isErro = true
+
+                            } else if (
+                                !Patterns.EMAIL_ADDRESS
+                                    .matcher(email.trim())
+                                    .matches()
+                            ) {
+                                mensagemFeedback =
+                                    "Digite um endereço de e-mail válido."
+                                isErro = true
+
                             } else {
                                 val novoProfissional = Profissional(
                                     nome = nome,
@@ -292,10 +357,18 @@ fun TelaCadastro(
                                     descricao = descricaoProfissional,
                                     fotoUri = fotoUri?.toString()
                                 )
+
                                 viewModel.insert(novoProfissional) {
-                                    mensagemFeedback = "Cadastro concluído com sucesso!"
+                                    mensagemFeedback =
+                                        "Cadastro concluído com sucesso!"
                                     isErro = false
-                                    nome = ""; telefone = ""; email = ""; especialidade = ""; descricaoProfissional = ""; fotoUri = null
+
+                                    nome = ""
+                                    telefone = ""
+                                    email = ""
+                                    especialidade = ""
+                                    descricaoProfissional = ""
+                                    fotoUri = null
                                 }
                             }
                         },
@@ -303,7 +376,9 @@ fun TelaCadastro(
                             .fillMaxWidth()
                             .height(52.dp),
                         shape = RoundedCornerShape(12.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = GreenPrimary)
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = GreenPrimary
+                        )
                     ) {
                         Text(
                             text = "Cadastrar",
@@ -311,7 +386,7 @@ fun TelaCadastro(
                             fontSize = 16.sp
                         )
                     }
-                    
+
                     Spacer(modifier = Modifier.height(40.dp))
                 }
             }
@@ -329,7 +404,10 @@ fun TipoUsuarioCard(
     Surface(
         color = if (isSelected) GreenPrimary else Color.White,
         shape = RoundedCornerShape(12.dp),
-        border = if (isSelected) null else BorderStroke(1.dp, Color(0xFFE0E0E0)),
+        border = if (isSelected) null else BorderStroke(
+            1.dp,
+            Color(0xFFE0E0E0)
+        ),
         shadowElevation = if (isSelected) 4.dp else 0.dp,
         modifier = modifier
             .height(48.dp)
@@ -339,7 +417,11 @@ fun TipoUsuarioCard(
             Text(
                 text = label,
                 color = if (isSelected) Color.White else Color.Gray,
-                fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
+                fontWeight = if (isSelected) {
+                    FontWeight.Bold
+                } else {
+                    FontWeight.Medium
+                },
                 fontSize = 14.sp
             )
         }
@@ -369,9 +451,19 @@ fun CadastroTextField(
         onValueChange = onValueChange,
         modifier = Modifier
             .fillMaxWidth()
-            .then(if (singleLine) Modifier.height(56.dp) else Modifier.heightIn(min = 120.dp)),
+            .then(
+                if (singleLine) {
+                    Modifier.height(56.dp)
+                } else {
+                    Modifier.heightIn(min = 120.dp)
+                }
+            ),
         placeholder = {
-            Text(text = placeholder, color = Color.Gray, fontSize = 14.sp)
+            Text(
+                text = placeholder,
+                color = Color.Gray,
+                fontSize = 14.sp
+            )
         },
         shape = RoundedCornerShape(12.dp),
         colors = OutlinedTextFieldDefaults.colors(
