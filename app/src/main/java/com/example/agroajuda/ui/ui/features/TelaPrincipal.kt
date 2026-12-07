@@ -1,3 +1,4 @@
+
 package com.example.agroajuda.ui.ui.features
 
 import androidx.compose.foundation.Canvas
@@ -59,7 +60,6 @@ fun TelaPrincipal(
             .fillMaxSize()
             .background(WhiteWarm)
     ) {
-        // Paisagem agrícola: colinas e folhagens suaves (tons claros #B9D1A8)
         LandscapeBackground()
 
         Column(
@@ -70,7 +70,6 @@ fun TelaPrincipal(
         ) {
             Spacer(modifier = Modifier.height(60.dp))
 
-            // Logo: símbolo de folhas verdes centralizado
             Box(
                 modifier = Modifier
                     .size(90.dp)
@@ -88,13 +87,22 @@ fun TelaPrincipal(
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            // Nome AgroAjuda: "Agro" (#183D27) e "Ajuda" (#397D45)
             Text(
                 text = buildAnnotatedString {
-                    withStyle(style = SpanStyle(color = GreenDark, fontWeight = FontWeight.Bold)) {
+                    withStyle(
+                        style = SpanStyle(
+                            color = GreenDark,
+                            fontWeight = FontWeight.Bold
+                        )
+                    ) {
                         append("Agro")
                     }
-                    withStyle(style = SpanStyle(color = GreenPrimary, fontWeight = FontWeight.Bold)) {
+                    withStyle(
+                        style = SpanStyle(
+                            color = GreenPrimary,
+                            fontWeight = FontWeight.Bold
+                        )
+                    ) {
                         append("Ajuda")
                     }
                 },
@@ -104,7 +112,6 @@ fun TelaPrincipal(
 
             Spacer(modifier = Modifier.height(8.dp))
 
-            // Descrição: centralizada e dividida em duas linhas
             Text(
                 text = "Assistência técnica para\najudar sua produção",
                 textAlign = TextAlign.Center,
@@ -116,10 +123,11 @@ fun TelaPrincipal(
 
             Spacer(modifier = Modifier.height(32.dp))
 
-            // Botão Cadastrar: centralizado, verde (#397D45), altura 48dp
             Button(
                 onClick = onCadastrarClick,
-                colors = ButtonDefaults.buttonColors(containerColor = GreenPrimary),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = GreenPrimary
+                ),
                 shape = RoundedCornerShape(12.dp),
                 modifier = Modifier
                     .height(48.dp)
@@ -133,14 +141,15 @@ fun TelaPrincipal(
                 )
             }
 
-            // Espaçamento para visualização da paisagem
             Spacer(modifier = Modifier.height(100.dp))
 
-            // Seção de profissionais: Painel branco com cantos superiores arredondados
             Surface(
                 modifier = Modifier.fillMaxWidth(),
                 color = Color.White,
-                shape = RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp),
+                shape = RoundedCornerShape(
+                    topStart = 32.dp,
+                    topEnd = 32.dp
+                ),
                 shadowElevation = 16.dp
             ) {
                 Column(
@@ -157,16 +166,30 @@ fun TelaPrincipal(
 
                     Spacer(modifier = Modifier.height(20.dp))
 
-                    // Três cartões empilhados verticalmente
-                    profissionais.forEach { profissional ->
-                        ItemProfissional(profissional) { onProfissionalClick(profissional.id) }
-                        Spacer(modifier = Modifier.height(12.dp))
+                    // Mensagem exibida quando não existem profissionais cadastrados.
+                    if (profissionais.isEmpty()) {
+                        Text(
+                            text = "Nenhum profissional cadastrado no momento. Volte em breve!",
+                            color = Color.Gray,
+                            fontSize = 14.sp,
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(vertical = 24.dp)
+                        )
+                    } else {
+                        profissionais.forEach { profissional ->
+                            ItemProfissional(profissional) {
+                                onProfissionalClick(profissional.id)
+                            }
+
+                            Spacer(modifier = Modifier.height(12.dp))
+                        }
                     }
                 }
             }
         }
 
-        // MELHORIA: Indicação do status da solicitação com balão de texto para maior visibilidade
         Row(
             modifier = Modifier
                 .align(Alignment.TopEnd)
@@ -175,23 +198,34 @@ fun TelaPrincipal(
         ) {
             Surface(
                 color = GreenDark,
-                shape = RoundedCornerShape(topStart = 12.dp, bottomStart = 12.dp, bottomEnd = 12.dp),
+                shape = RoundedCornerShape(
+                    topStart = 12.dp,
+                    bottomStart = 12.dp,
+                    bottomEnd = 12.dp
+                ),
                 shadowElevation = 4.dp
             ) {
                 Text(
                     text = stringResource(R.string.ver_status_solicitacao),
                     color = Color.White,
                     style = MaterialTheme.typography.labelSmall,
-                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
+                    modifier = Modifier.padding(
+                        horizontal = 12.dp,
+                        vertical = 6.dp
+                    )
                 )
             }
+
             Spacer(modifier = Modifier.width(4.dp))
+
             IconButton(
                 onClick = onStatusClick
             ) {
                 Icon(
                     imageVector = Icons.Default.Info,
-                    contentDescription = stringResource(R.string.ver_status_solicitacao),
+                    contentDescription = stringResource(
+                        R.string.ver_status_solicitacao
+                    ),
                     tint = GreenDark,
                     modifier = Modifier.size(32.dp)
                 )
@@ -202,44 +236,77 @@ fun TelaPrincipal(
 
 @Composable
 fun LandscapeBackground() {
-    Canvas(modifier = Modifier
-        .fillMaxWidth()
-        .height(500.dp)) {
+    Canvas(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(500.dp)
+    ) {
         val width = size.width
         val height = size.height
-        
-        // Colinas decorativas suaves em tons claros (#B9D1A8)
+
         val path1 = Path().apply {
             moveTo(0f, height * 0.7f)
-            quadraticBezierTo(width * 0.25f, height * 0.6f, width * 0.5f, height * 0.75f)
-            quadraticBezierTo(width * 0.75f, height * 0.9f, width, height * 0.7f)
+            quadraticBezierTo(
+                width * 0.25f,
+                height * 0.6f,
+                width * 0.5f,
+                height * 0.75f
+            )
+            quadraticBezierTo(
+                width * 0.75f,
+                height * 0.9f,
+                width,
+                height * 0.7f
+            )
             lineTo(width, height)
             lineTo(0f, height)
             close()
         }
+
         drawPath(path1, GreenLight.copy(alpha = 0.2f))
-        
+
         val path2 = Path().apply {
             moveTo(0f, height * 0.8f)
-            quadraticBezierTo(width * 0.4f, height * 0.7f, width * 0.7f, height * 0.85f)
-            quadraticBezierTo(width * 0.9f, height * 0.95f, width, height * 0.8f)
+            quadraticBezierTo(
+                width * 0.4f,
+                height * 0.7f,
+                width * 0.7f,
+                height * 0.85f
+            )
+            quadraticBezierTo(
+                width * 0.9f,
+                height * 0.95f,
+                width,
+                height * 0.8f
+            )
             lineTo(width, height)
             lineTo(0f, height)
             close()
         }
+
         drawPath(path2, GreenLight.copy(alpha = 0.4f))
-        
-        // Folhagens decorativas sutis
+
         fun drawLeaf(x: Float, y: Float, scale: Float) {
             val leafPath = Path().apply {
                 moveTo(x, y)
-                quadraticBezierTo(x + 15 * scale, y - 30 * scale, x + 30 * scale, y)
-                quadraticBezierTo(x + 15 * scale, y + 30 * scale, x, y)
+                quadraticBezierTo(
+                    x + 15 * scale,
+                    y - 30 * scale,
+                    x + 30 * scale,
+                    y
+                )
+                quadraticBezierTo(
+                    x + 15 * scale,
+                    y + 30 * scale,
+                    x,
+                    y
+                )
                 close()
             }
+
             drawPath(leafPath, GreenLight.copy(alpha = 0.3f))
         }
-        
+
         drawLeaf(width * 0.15f, height * 0.68f, 1.2f)
         drawLeaf(width * 0.85f, height * 0.75f, 1.5f)
         drawLeaf(width * 0.55f, height * 0.82f, 1.0f)
@@ -247,17 +314,28 @@ fun LandscapeBackground() {
 }
 
 @Composable
-fun ItemProfissional(profissional: Profissional, onClick: () -> Unit) {
+fun ItemProfissional(
+    profissional: Profissional,
+    onClick: () -> Unit
+) {
     val context = LocalContext.current
+
     val bitmap = remember(profissional.fotoUri) {
         profissional.fotoUri?.let { uriString ->
             try {
                 val uri = uriString.toUri()
+
                 if (Build.VERSION.SDK_INT < 28) {
                     @Suppress("DEPRECATION")
-                    MediaStore.Images.Media.getBitmap(context.contentResolver, uri)
+                    MediaStore.Images.Media.getBitmap(
+                        context.contentResolver,
+                        uri
+                    )
                 } else {
-                    val source = ImageDecoder.createSource(context.contentResolver, uri)
+                    val source = ImageDecoder.createSource(
+                        context.contentResolver,
+                        uri
+                    )
                     ImageDecoder.decodeBitmap(source)
                 }
             } catch (_: Exception) {
@@ -270,9 +348,14 @@ fun ItemProfissional(profissional: Profissional, onClick: () -> Unit) {
         modifier = Modifier
             .fillMaxWidth()
             .clickable { onClick() }
-            .shadow(elevation = 2.dp, shape = RoundedCornerShape(16.dp)),
+            .shadow(
+                elevation = 2.dp,
+                shape = RoundedCornerShape(16.dp)
+            ),
         shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.White)
+        colors = CardDefaults.cardColors(
+            containerColor = Color.White
+        )
     ) {
         Row(
             modifier = Modifier
@@ -280,7 +363,6 @@ fun ItemProfissional(profissional: Profissional, onClick: () -> Unit) {
                 .fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            // Foto quadrada com cantos arredondados à esquerda
             Box(
                 modifier = Modifier
                     .size(56.dp)
@@ -307,13 +389,16 @@ fun ItemProfissional(profissional: Profissional, onClick: () -> Unit) {
 
             Spacer(modifier = Modifier.width(16.dp))
 
-            Column(modifier = Modifier.weight(1f)) {
+            Column(
+                modifier = Modifier.weight(1f)
+            ) {
                 Text(
                     text = profissional.nome,
                     fontWeight = FontWeight.Bold,
                     fontSize = 16.sp,
                     color = GreenDark
                 )
+
                 Text(
                     text = profissional.tipo,
                     fontSize = 14.sp,
@@ -321,7 +406,6 @@ fun ItemProfissional(profissional: Profissional, onClick: () -> Unit) {
                 )
             }
 
-            // Seta à direita
             Icon(
                 imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
                 contentDescription = null,
