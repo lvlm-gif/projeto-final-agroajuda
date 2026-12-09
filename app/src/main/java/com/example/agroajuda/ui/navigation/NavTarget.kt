@@ -4,6 +4,8 @@ import android.net.Uri
 
 sealed class NavTarget(val route: String) {
 
+    data object Splash : NavTarget("splash")
+
     data object Login : NavTarget("login")
 
     data object Home : NavTarget("home")

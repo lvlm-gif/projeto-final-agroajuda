@@ -40,8 +40,18 @@ fun NavGraph() {
 
     NavHost(
         navController = navController,
-        startDestination = NavTarget.Login.route
+        startDestination = NavTarget.Splash.route
     ) {
+        composable(NavTarget.Splash.route) {
+            TelaSplashScreen(
+                onTimeout = {
+                    navController.navigate(NavTarget.Home.route) {
+                        popUpTo(NavTarget.Splash.route) { inclusive = true }
+                    }
+                }
+            )
+        }
+
         composable(NavTarget.Login.route) {
             TelaLogin(
                 onLoginClick = {
@@ -57,7 +67,7 @@ fun NavGraph() {
 
         composable(NavTarget.Home.route) {
             TelaPrincipal(
-                profissionalViewModel = profissionalViewModel,
+                viewModel = profissionalViewModel,
                 onCadastrarClick = {
                     navController.navigate(NavTarget.Cadastro.route)
                 },
@@ -100,7 +110,6 @@ fun NavGraph() {
             TelaDetalhes(
                 profissional = profissional,
                 onSolicitarClick = {
-                    // Navega para a tela de descrição antes da confirmação
                     navController.navigate(NavTarget.DescricaoSolicitacao.createRoute(profissionalId))
                 },
                 onBackClick = {
@@ -117,8 +126,10 @@ fun NavGraph() {
             
             TelaDescricaoSolicitacao(
                 onEnviarClick = { descricao ->
-                    // Navega para confirmação levando o texto digitado
                     navController.navigate(NavTarget.Confirmacao.createRoute(profissionalId, descricao))
+                },
+                onBackClick = {
+                    navController.popBackStack()
                 }
             )
         }
@@ -137,19 +148,6 @@ fun NavGraph() {
             val profissionalId = backStackEntry.arguments?.getInt("profissionalId") ?: 0
             val descricao = backStackEntry.arguments?.getString("descricao") ?: ""
             val profissional by profissionalViewModel.getProfissionalById(profissionalId).collectAsState(initial = null)
-
-            // Persistência da solicitação no Room
-            LaunchedEffect(backStackEntry) {
-                val dataAtual = SimpleDateFormat("dd/MM/yyyy", Locale.getDefault()).format(Date())
-                val novaSolicitacao = Solicitacao(
-                    profissionalId = profissionalId,
-                    clienteId = 1, // ID do cliente logado (exemplo)
-                    status = "Pendente",
-                    data = dataAtual,
-                    descricao = descricao
-                )
-                solicitacaoViewModel.insert(novaSolicitacao)
-            }
             
             TelaConfirmacao(
                 profissional = profissional,
